@@ -295,6 +295,65 @@ select[aria-invalid="true"] {
   background: #fff8f7;
 }
 
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.preview[hidden] {
+  display: none;
+}
+
+.preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--field);
+  flex-shrink: 0;
+}
+
+.preview-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.preview-name {
+  display: block;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-size {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.remove-btn {
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid var(--error);
+  color: var(--error);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
 /* ===== الخصوصية والموافقة ===== */
 .note {
   background: var(--gold-soft);
@@ -325,6 +384,37 @@ select[aria-invalid="true"] {
   margin-top: 5px;
   accent-color: var(--navy);
   padding: 0;
+}
+
+/* ===== شريط الرفع ===== */
+.progress {
+  margin-top: 14px;
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+.bar {
+  height: 8px;
+  background: #e6e9ee;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0;
+  background: var(--navy);
+  transition: width .2s ease;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
 }
 
 /* ===== زر الإرسال ===== */
@@ -363,6 +453,14 @@ button[type="submit"]:disabled {
   color: var(--error);
   font-weight: 600;
   min-height: 1.4em;
+}
+
+.draft-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.8;
 }
 
 /* ===== شاشة النجاح ===== */
@@ -592,6 +690,14 @@ button[type="submit"]:disabled {
             accept="image/jpeg,image/png,image/webp"
             aria-describedby="personal_photo-hint personal_photo-error"
             required>
+          <div class="preview" id="personalPreview" hidden>
+            <img alt="معاينة الصورة الشخصية">
+            <div class="preview-meta">
+              <span class="preview-name"></span>
+              <span class="preview-size"></span>
+            </div>
+            <button type="button" class="remove-btn" data-target="personal_photo">حذف</button>
+          </div>
           <span class="hint" id="personal_photo-hint">
             صورة شخصية واضحة للطالب. الصيغ المقبولة JPG وPNG وWEBP.
           </span>
@@ -610,6 +716,14 @@ button[type="submit"]:disabled {
             accept="image/jpeg,image/png,image/webp"
             aria-describedby="certificate-hint certificate-error"
             disabled>
+          <div class="preview" id="certificatePreview" hidden>
+            <img alt="معاينة شهادة الصف التاسع">
+            <div class="preview-meta">
+              <span class="preview-name"></span>
+              <span class="preview-size"></span>
+            </div>
+            <button type="button" class="remove-btn" data-target="certificate">حذف</button>
+          </div>
           <span class="hint" id="certificate-hint">
             مطلوبة لطلاب التعليم الثانوي فقط، ويجب أن يظهر رقم الجلوس بوضوح.
           </span>
@@ -617,8 +731,8 @@ button[type="submit"]:disabled {
         </div>
 
         <div class="note">
-          📌 الحد الأقصى لحجم كل صورة 5 ميغابايت.
-          يرجى رفع صور واضحة، وعدم إرسال ملفات غير مطلوبة.
+          📌 يمكنك رفع الصورة الأصلية من هاتفك، وسيتم تصغيرها تلقائياً قبل الإرسال إذا كانت كبيرة.
+          الحد الأقصى للملف الأصلي 20 ميغابايت.
         </div>
       </fieldset>
 
@@ -634,9 +748,22 @@ button[type="submit"]:disabled {
       </label>
       <span class="error" id="consent-error" role="alert"></span>
 
+      <div class="progress" id="progress" hidden>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" aria-label="تقدم رفع البيانات">
+          <div class="bar-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText"></span>
+      </div>
+
       <button type="submit" id="submitBtn">إرسال بيانات التسجيل</button>
 
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+
+      <p class="draft-note">
+        يُحفظ ما تكتبه مؤقتاً على هذا الجهاز ليسهل عليك إكمال التسجيل،
+        ويُمسح تلقائياً بعد الإرسال الناجح.
+      </p>
 
     </form>
 
@@ -663,12 +790,17 @@ button[type="submit"]:disabled {
 </main>
 
 <script>
-/* ===== إعدادات الإرسال ===== */
+/* ===== إعدادات ===== */
 const SUBMIT_URL = "https://taizeducationbot.onrender.com/register";
 
 const REQUEST_TIMEOUT_MS = 60000;
-const WAKING_UP_HINT_MS = 4000;
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_RAW_IMAGE = 20 * 1024 * 1024;     // الحد للملف الأصلي قبل التصغير
+const MAX_UPLOAD_IMAGE = 5 * 1024 * 1024;   // الحد الذي يقبله الخادم لكل صورة
+const COMPRESS_THRESHOLD = 1.5 * 1024 * 1024;
+const MAX_DIMENSION = 2000;
+const JPEG_QUALITY = 0.85;
+
+const DRAFT_KEY = "taiz-reg-draft";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
@@ -684,6 +816,29 @@ const GRADES = {
   ]
 };
 
+const SERVER_MESSAGES = {
+  too_many_requests: "عدد المحاولات كبير. يرجى الانتظار دقيقة ثم المحاولة مجدداً.",
+  telegram_failed: "تعذّر إرسال البيانات إلى النظام. يرجى المحاولة لاحقاً.",
+  server_not_configured: "الخدمة غير جاهزة حالياً. يرجى المحاولة لاحقاً.",
+  consent_required: "يجب الموافقة قبل الإرسال.",
+  payload_too_large: "حجم الملفات أكبر من الحد المسموح.",
+  invalid_json: "حدث خطأ في البيانات المرسلة. يرجى إعادة تحميل الصفحة."
+};
+
+const messages = {
+  required: "هذا الحقل مطلوب",
+  name: "يرجى كتابة الاسم الرباعي كاملاً (ثلاثة أسماء على الأقل) بدون أرقام",
+  phone: "أدخل رقماً يمنياً صحيحاً: 9 أرقام تبدأ بالرقم 7",
+  consent: "يجب الموافقة قبل الإرسال",
+  imageRequired: "يرجى اختيار الصورة المطلوبة",
+  imageRawSize: "حجم الملف أكبر من 20 ميغابايت. اختر صورة أصغر",
+  imageType:
+    "صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP. " +
+    "إذا كانت من iPhone فاختر JPG من إعدادات الكاميرا (Formats: Most Compatible)",
+  imageTooLargeAfterCompression: "تعذّر تصغير الصورة إلى الحد المسموح. اختر صورة أصغر"
+};
+
+/* ===== العناصر ===== */
 const form = document.getElementById("registrationForm");
 const submitBtn = document.getElementById("submitBtn");
 const statusEl = document.getElementById("formStatus");
@@ -691,8 +846,44 @@ const stageEl = document.getElementById("stage");
 const gradeEl = document.getElementById("grade");
 const successBox = document.getElementById("successBox");
 const consentEl = document.getElementById("consent");
+const progressEl = document.getElementById("progress");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const personalPhoto = document.getElementById("personal_photo");
 const certificate = document.getElementById("certificate");
 const certificateBox = document.getElementById("certificateBox");
+
+let isSubmitting = false;
+let draftTimer = null;
+
+/* ===== أدوات عامة ===== */
+// تحويل الأرقام الهندية إلى لاتينية قبل التحقق
+function toLatinDigits(value) {
+  return String(value || "")
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
+
+function normalizePhone(value) {
+  let digits = toLatinDigits(value).replace(/\D/g, "");
+
+  if (digits.startsWith("967")) digits = digits.slice(3);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+
+  return digits;
+}
+
+function formatSize(bytes) {
+  if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " ميغابايت";
+  return Math.max(1, Math.round(bytes / 1024)) + " كيلوبايت";
+}
+
+class FieldError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.field = field;
+  }
+}
 
 /* ===== الصفوف حسب المرحلة ===== */
 function fillGrades(stage) {
@@ -719,7 +910,7 @@ function updateAttachments() {
   certificate.required = isSecondary;
 
   if (!isSecondary) {
-    certificate.value = "";
+    resetFileInput(certificate, document.getElementById("certificatePreview"));
     clearError(certificate);
   }
 }
@@ -731,44 +922,7 @@ stageEl.addEventListener("change", () => {
   clearError(stageEl);
 });
 
-/* ===== الأرقام العربية إلى لاتينية ===== */
-// نحوّل الأرقام الهندية قبل التحقق، حتى يكتبها المستخدم كما يعتاد
-function toLatinDigits(value) {
-  return String(value || "")
-    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
-}
-
-/* ===== توحيد رقم الهاتف ===== */
-function normalizePhone(value) {
-  let digits = toLatinDigits(value).replace(/\D/g, "");
-
-  if (digits.startsWith("967")) {
-    digits = digits.slice(3);
-  }
-
-  if (digits.startsWith("0")) {
-    digits = digits.slice(1);
-  }
-
-  return digits;
-}
-
-/* ===== رسائل التحقق ===== */
-const messages = {
-  required: "هذا الحقل مطلوب",
-  name: "يرجى كتابة الاسم الرباعي كاملاً (ثلاثة أسماء على الأقل) بدون أرقام",
-  phone: "أدخل رقماً يمنياً صحيحاً: 9 أرقام تبدأ بالرقم 7",
-  consent: "يجب الموافقة قبل الإرسال",
-  imageRequired: "يرجى اختيار الصورة المطلوبة",
-  imageSize: "حجم الصورة أكبر من 5 ميغابايت",
-  imageType:
-    "صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP. " +
-    "إذا كانت من iPhone فاختر JPG من إعدادات الكاميرا (Formats: Most Compatible)"
-};
-
-/* ===== التحقق من نوع الصورة ===== */
-// بعض المتصفحات لا تعطي نوع الملف، فنستخدم الامتداد كبديل
+/* ===== التحقق من الصور ===== */
 function isAllowedImage(file) {
   if (file.type) {
     return ALLOWED_TYPES.includes(file.type);
@@ -782,7 +936,7 @@ function validateImage(input) {
   const file = input.files && input.files[0];
 
   if (!file) return messages.imageRequired;
-  if (file.size > MAX_IMAGE_SIZE) return messages.imageSize;
+  if (file.size > MAX_RAW_IMAGE) return messages.imageRawSize;
   if (!isAllowedImage(file)) return messages.imageType;
 
   return "";
@@ -816,7 +970,6 @@ function validateField(el) {
   return "";
 }
 
-/* ===== عرض وإخفاء الأخطاء ===== */
 function setError(el, msg) {
   const errEl = document.getElementById(el.id + "-error");
 
@@ -832,7 +985,6 @@ function clearError(el) {
   setError(el, "");
 }
 
-/* ===== التحقق من جميع الحقول ===== */
 function validateAll() {
   const fields = [...form.querySelectorAll("input[required], select[required]")];
   fields.push(consentEl);
@@ -845,59 +997,112 @@ function validateAll() {
     const msg = validateField(el);
     setError(el, msg);
 
-    if (msg && !firstInvalid) {
-      firstInvalid = el;
-    }
+    if (msg && !firstInvalid) firstInvalid = el;
   });
 
   return firstInvalid;
 }
 
-/* ===== التحقق أثناء الكتابة والاختيار ===== */
-form.querySelectorAll("input[required], select[required]").forEach(el => {
-
-  el.addEventListener("blur", () => {
-    if (el.type === "file" || el.value.trim() !== "" ||
-        el.getAttribute("aria-invalid") === "true") {
-      setError(el, validateField(el));
-    }
-  });
-
-  el.addEventListener("input", () => {
-    if (el.getAttribute("aria-invalid") === "true") {
-      setError(el, validateField(el));
-    }
-  });
-
-  el.addEventListener("change", () => {
-    if (el.getAttribute("aria-invalid") === "true" || el.type === "file") {
-      setError(el, validateField(el));
-    }
-  });
-});
-
-consentEl.addEventListener("change", () => {
-  setError(consentEl, validateField(consentEl));
-});
-
-/* ===== رسائل الحالة ===== */
-function setStatus(msg, isError = true) {
-  statusEl.textContent = msg;
-  statusEl.style.color = isError ? "var(--error)" : "var(--ok)";
+/* ===== معاينة الصور ===== */
+function previewFor(input) {
+  return document.getElementById(
+    input.id === "personal_photo" ? "personalPreview" : "certificatePreview"
+  );
 }
 
-// الرسائل التي يرجعها الخادم برمز خطأ عام
-const SERVER_MESSAGES = {
-  too_many_requests: "عدد المحاولات كبير. يرجى الانتظار دقيقة ثم المحاولة مجدداً.",
-  telegram_failed: "تعذّر إرسال البيانات إلى النظام. يرجى المحاولة لاحقاً.",
-  server_not_configured: "الخدمة غير جاهزة حالياً. يرجى المحاولة لاحقاً.",
-  consent_required: "يجب الموافقة قبل الإرسال.",
-  payload_too_large: "حجم الملفات أكبر من الحد المسموح.",
-  invalid_json: "حدث خطأ في البيانات المرسلة. يرجى إعادة تحميل الصفحة."
-};
+function showPreview(input) {
+  const previewEl = previewFor(input);
+  const img = previewEl.querySelector("img");
+  const file = input.files && input.files[0];
 
-/* ===== تجهيز البيانات والصور ===== */
-function buildPayload() {
+  if (img.dataset.url) {
+    URL.revokeObjectURL(img.dataset.url);
+    img.dataset.url = "";
+  }
+
+  // لا نعرض معاينة للملف إذا كان مرفوضاً
+  if (!file || validateImage(input)) {
+    previewEl.hidden = true;
+    img.removeAttribute("src");
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
+  img.src = url;
+  img.dataset.url = url;
+
+  previewEl.querySelector(".preview-name").textContent = file.name;
+  previewEl.querySelector(".preview-size").textContent = formatSize(file.size);
+  previewEl.hidden = false;
+}
+
+function resetFileInput(input, previewEl) {
+  input.value = "";
+
+  if (previewEl) {
+    const img = previewEl.querySelector("img");
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    img.removeAttribute("src");
+    img.dataset.url = "";
+    previewEl.hidden = true;
+  }
+}
+
+[personalPhoto, certificate].forEach(input => {
+  input.addEventListener("change", () => {
+    setError(input, input.required ? validateField(input) : "");
+    showPreview(input);
+  });
+});
+
+document.querySelectorAll(".remove-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.target);
+    resetFileInput(input, previewFor(input));
+    setError(input, input.required ? validateField(input) : "");
+    input.focus();
+  });
+});
+
+/* ===== تصغير الصور قبل الإرسال ===== */
+// الصورة الصغيرة المتوافقة ترسل كما هي، والكبيرة تُصغّر إلى JPEG
+async function prepareImage(file) {
+  const compatible = file.type && ALLOWED_TYPES.includes(file.type);
+
+  if (compatible && file.size <= COMPRESS_THRESHOLD) {
+    return file;
+  }
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    // المتصفح لا يستطيع فك الصورة، نرسلها كما هي ويتحقق منها الخادم
+    return file;
+  }
+
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+
+  const blob = await new Promise(resolve =>
+    canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY)
+  );
+
+  if (!blob) return file;
+
+  return new File([blob], "photo.jpg", { type: "image/jpeg" });
+}
+
+/* ===== تجهيز البيانات ===== */
+async function buildPayload() {
   const data = new FormData(form);
 
   data.set("name", document.getElementById("name").value.trim().replace(/\s+/g, " "));
@@ -905,48 +1110,112 @@ function buildPayload() {
   data.set("school", document.getElementById("school").value.trim());
   data.set("governorate", document.getElementById("governorate").value.trim());
   data.set("district", document.getElementById("district").value.trim());
-
-  // الخادم يقبل النص true أو on
   data.set("consent", "true");
 
-  // لا نرسل شهادة التاسع لطلاب التعليم الأساسي
-  if (stageEl.value !== "التعليم الثانوي") {
+  setStatus("جارٍ تجهيز الصور...", false);
+
+  const personal = await prepareImage(personalPhoto.files[0]);
+  if (personal.size > MAX_UPLOAD_IMAGE) {
+    throw new FieldError("personal_photo", messages.imageTooLargeAfterCompression);
+  }
+  data.set("personal_photo", personal, personal.name || "photo.jpg");
+
+  if (stageEl.value === "التعليم الثانوي") {
+    const cert = await prepareImage(certificate.files[0]);
+    if (cert.size > MAX_UPLOAD_IMAGE) {
+      throw new FieldError("certificate", messages.imageTooLargeAfterCompression);
+    }
+    data.set("certificate", cert, cert.name || "certificate.jpg");
+  } else {
     data.delete("certificate");
   }
 
   return data;
 }
 
-/* ===== إرسال البيانات إلى الخادم ===== */
-async function submitToServer(payload) {
-  const controller = new AbortController();
-
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  const hintId = setTimeout(() => {
-    setStatus("الخادم يستيقظ، ورفع الصور قد يستغرق بعض الوقت. يرجى الانتظار...", false);
-  }, WAKING_UP_HINT_MS);
-
-  try {
-    const response = await fetch(SUBMIT_URL, {
-      method: "POST",
-      body: payload,
-      signal: controller.signal
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (response.ok && result.ok === true) {
-      return { ok: true };
-    }
-
-    return { ok: false, result };
-
-  } finally {
-    clearTimeout(timeoutId);
-    clearTimeout(hintId);
-  }
+/* ===== شريط التقدم ===== */
+function setProgress(percent, waiting = false) {
+  progressEl.hidden = false;
+  progressFill.style.width = percent + "%";
+  progressEl.querySelector(".bar").setAttribute("aria-valuenow", String(percent));
+  progressText.textContent = waiting
+    ? "بانتظار تأكيد الخادم، قد يستغرق ذلك بعض الوقت إذا كان الخادم يستيقظ..."
+    : `جارٍ رفع البيانات ${percent}%`;
 }
+
+function hideProgress() {
+  progressEl.hidden = true;
+  progressFill.style.width = "0";
+  progressText.textContent = "";
+}
+
+/* ===== الإرسال عبر XMLHttpRequest لدعم نسبة الرفع ===== */
+function uploadToServer(payload) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    xhr.open("POST", SUBMIT_URL);
+    xhr.timeout = REQUEST_TIMEOUT_MS;
+
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) {
+        setProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.upload.onload = () => setProgress(100, true);
+
+    xhr.onload = () => {
+      let result = {};
+      try {
+        result = JSON.parse(xhr.responseText);
+      } catch {
+        result = {};
+      }
+
+      resolve({
+        ok: xhr.status >= 200 && xhr.status < 300 && result.ok === true,
+        result
+      });
+    };
+
+    xhr.onerror = () => reject(new Error("network"));
+
+    xhr.ontimeout = () => {
+      const err = new Error("timeout");
+      err.name = "AbortError";
+      reject(err);
+    };
+
+    xhr.send(payload);
+  });
+}
+
+/* ===== حالة الإرسال ===== */
+function setBusy(busy) {
+  isSubmitting = busy;
+  submitBtn.disabled = busy;
+  submitBtn.textContent = busy ? "جارٍ الإرسال..." : "إرسال بيانات التسجيل";
+}
+
+function setStatus(msg, isError = true) {
+  statusEl.textContent = msg;
+  statusEl.style.color = isError ? "var(--error)" : "var(--ok)";
+}
+
+// تنبيه الزائر إذا حاول مغادرة الصفحة أثناء الرفع
+window.addEventListener("beforeunload", event => {
+  if (isSubmitting) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
+
+window.addEventListener("offline", () => {
+  if (isSubmitting) {
+    setStatus("انقطع الاتصال بالإنترنت أثناء الرفع. تحقق من الشبكة ثم أعد المحاولة.");
+  }
+});
 
 /* ===== تنفيذ الإرسال ===== */
 form.addEventListener("submit", async event => {
@@ -961,20 +1230,30 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = "جارٍ الإرسال...";
+  if (!navigator.onLine) {
+    setStatus("لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.");
+    return;
+  }
+
+  setBusy(true);
 
   try {
-    const outcome = await submitToServer(buildPayload());
+    const payload = await buildPayload();
+    setStatus("");
+    setProgress(0);
+
+    const outcome = await uploadToServer(payload);
 
     if (outcome.ok) {
+      clearTimeout(draftTimer);
+      clearDraft();
+
       form.hidden = true;
       successBox.classList.add("show");
       successBox.focus();
       return;
     }
 
-    // أخطاء الحقول القادمة من الخادم تظهر تحت الحقل نفسه
     if (outcome.result.errors) {
       let first = null;
 
@@ -999,16 +1278,111 @@ form.addEventListener("submit", async event => {
     );
 
   } catch (err) {
-    setStatus(
-      err.name === "AbortError"
-        ? "انتهت مهلة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."
-        : "تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة."
-    );
+    if (err instanceof FieldError) {
+      const el = document.getElementById(err.field);
+      setError(el, err.message);
+      el.focus();
+      setStatus("يرجى مراجعة الحقول المعلَّمة باللون الأحمر.");
+
+    } else if (err.name === "AbortError") {
+      setStatus("انتهت مهلة الاتصال. تحقق من الإنترنت ثم أعد المحاولة.");
+
+    } else {
+      setStatus("تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.");
+    }
 
   } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "إرسال بيانات التسجيل";
+    hideProgress();
+    setBusy(false);
   }
+});
+
+/* ===== حفظ المسودة محلياً ===== */
+// نحفظ الحقول النصية فقط، ولا نحفظ الصور لأنها كبيرة
+function collectDraft() {
+  return {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    stage: stageEl.value,
+    grade: gradeEl.value,
+    school: document.getElementById("school").value,
+    governorate: document.getElementById("governorate").value,
+    district: document.getElementById("district").value
+  };
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft()));
+  } catch {
+    // التخزين غير متاح في بعض المتصفحات، ولا يؤثر على الاستمارة
+  }
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
+
+function restoreDraft() {
+  let draft = null;
+
+  try {
+    draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+  } catch {
+    draft = null;
+  }
+
+  if (!draft || typeof draft !== "object") return;
+
+  ["name", "phone", "school", "governorate", "district"].forEach(id => {
+    if (typeof draft[id] === "string") {
+      document.getElementById(id).value = draft[id];
+    }
+  });
+
+  if (GRADES[draft.stage]) {
+    stageEl.value = draft.stage;
+    fillGrades(draft.stage);
+
+    if (GRADES[draft.stage].includes(draft.grade)) {
+      gradeEl.value = draft.grade;
+    }
+  }
+
+  updateAttachments();
+}
+
+form.addEventListener("input", () => {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 400);
+});
+
+form.addEventListener("change", () => {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 400);
+});
+
+/* ===== تحقق أثناء الكتابة ===== */
+form.querySelectorAll("input[required], select[required]").forEach(el => {
+  if (el.type === "file") return;
+
+  el.addEventListener("blur", () => {
+    if (el.value.trim() !== "" || el.getAttribute("aria-invalid") === "true") {
+      setError(el, validateField(el));
+    }
+  });
+
+  el.addEventListener("input", () => {
+    if (el.getAttribute("aria-invalid") === "true") {
+      setError(el, validateField(el));
+    }
+  });
+});
+
+consentEl.addEventListener("change", () => {
+  setError(consentEl, validateField(consentEl));
 });
 
 /* ===== تسجيل طالب آخر ===== */
@@ -1016,6 +1390,8 @@ document.getElementById("newEntryBtn").addEventListener("click", () => {
   form.reset();
 
   fillGrades("");
+  resetFileInput(personalPhoto, document.getElementById("personalPreview"));
+  resetFileInput(certificate, document.getElementById("certificatePreview"));
   updateAttachments();
 
   form.querySelectorAll("[aria-invalid]").forEach(el => {
@@ -1028,6 +1404,7 @@ document.getElementById("newEntryBtn").addEventListener("click", () => {
   });
 
   setStatus("");
+  hideProgress();
 
   successBox.classList.remove("show");
   form.hidden = false;
@@ -1038,6 +1415,7 @@ document.getElementById("newEntryBtn").addEventListener("click", () => {
 /* ===== الإعداد الأولي ===== */
 fillGrades("");
 updateAttachments();
+restoreDraft();
 </script>
 
 </body>

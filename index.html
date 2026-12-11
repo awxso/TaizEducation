@@ -514,6 +514,62 @@ button[type="submit"]:disabled {
   cursor: pointer;
 }
 
+/* ===== الاستعلام عن الحالة ===== */
+.status-card {
+  margin-top: 26px;
+}
+
+.status-title {
+  font-family: "Amiri", serif;
+  font-size: 22px;
+  color: var(--navy-deep);
+  margin-bottom: 4px;
+}
+
+.status-form button {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.status-result {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  background: var(--field);
+  border: 1px solid var(--line);
+  white-space: pre-line;
+  line-height: 1.9;
+}
+
+.status-result[hidden] {
+  display: none;
+}
+
+.status-result.approved {
+  background: #e6f4ec;
+  color: var(--ok);
+  border-color: #b9dfc8;
+}
+
+.status-result.rejected {
+  background: #fdecea;
+  color: var(--error);
+  border-color: #f2b8b5;
+}
+
+.status-result.pending,
+.status-result.legacy {
+  background: var(--gold-soft);
+  color: #5a4520;
+  border-color: #e6d3a6;
+}
+
+.status-result.error {
+  color: var(--error);
+}
+
 .footer {
   text-align: center;
   color: var(--muted);
@@ -781,6 +837,31 @@ button[type="submit"]:disabled {
 
   </section>
 
+  <section class="form-card status-card" aria-labelledby="statusTitle">
+    <h2 id="statusTitle" class="status-title">الاستعلام عن حالة التسجيل</h2>
+    <p class="hint">
+      أدخل الاسم والرقم اللذين سجّلت بهما لمعرفة حالة طلبك.
+      إذا رُفض طلبك، صحّح المرفقات وأعد التسجيل بالبيانات نفسها.
+    </p>
+
+    <form id="statusForm" class="status-form" novalidate>
+      <div class="field">
+        <label for="statusName">الاسم الرباعي</label>
+        <input id="statusName" type="text" autocomplete="off" placeholder="كما سجّلته تماماً">
+      </div>
+
+      <div class="field">
+        <label for="statusPhone">رقم الواتساب</label>
+        <input id="statusPhone" type="tel" inputmode="numeric" autocomplete="off"
+               class="phone-input" placeholder="7XXXXXXXX">
+      </div>
+
+      <button type="submit" class="ghost-btn" id="statusBtn">استعلام</button>
+    </form>
+
+    <div id="statusResult" class="status-result" role="status" aria-live="polite" hidden></div>
+  </section>
+
   <footer class="footer">
     يرجى التأكد من صحة البيانات والمرفقات قبل الإرسال.
     <br>
@@ -792,10 +873,11 @@ button[type="submit"]:disabled {
 <script>
 /* ===== إعدادات ===== */
 const SUBMIT_URL = "https://taizeducationbot.onrender.com/register";
+const STATUS_URL = "https://taizeducationbot.onrender.com/status";
 
 const REQUEST_TIMEOUT_MS = 60000;
-const MAX_RAW_IMAGE = 20 * 1024 * 1024;     // الحد للملف الأصلي قبل التصغير
-const MAX_UPLOAD_IMAGE = 5 * 1024 * 1024;   // الحد الذي يقبله الخادم لكل صورة
+const MAX_RAW_IMAGE = 20 * 1024 * 1024;
+const MAX_UPLOAD_IMAGE = 5 * 1024 * 1024;
 const COMPRESS_THRESHOLD = 1.5 * 1024 * 1024;
 const MAX_DIMENSION = 2000;
 const JPEG_QUALITY = 0.85;
@@ -857,7 +939,6 @@ let isSubmitting = false;
 let draftTimer = null;
 
 /* ===== أدوات عامة ===== */
-// تحويل الأرقام الهندية إلى لاتينية قبل التحقق
 function toLatinDigits(value) {
   return String(value || "")
     .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
@@ -1020,7 +1101,6 @@ function showPreview(input) {
     img.dataset.url = "";
   }
 
-  // لا نعرض معاينة للملف إذا كان مرفوضاً
   if (!file || validateImage(input)) {
     previewEl.hidden = true;
     img.removeAttribute("src");
@@ -1065,7 +1145,6 @@ document.querySelectorAll(".remove-btn").forEach(btn => {
 });
 
 /* ===== تصغير الصور قبل الإرسال ===== */
-// الصورة الصغيرة المتوافقة ترسل كما هي، والكبيرة تُصغّر إلى JPEG
 async function prepareImage(file) {
   const compatible = file.type && ALLOWED_TYPES.includes(file.type);
 
@@ -1077,7 +1156,6 @@ async function prepareImage(file) {
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    // المتصفح لا يستطيع فك الصورة، نرسلها كما هي ويتحقق منها الخادم
     return file;
   }
 
@@ -1203,7 +1281,6 @@ function setStatus(msg, isError = true) {
   statusEl.style.color = isError ? "var(--error)" : "var(--ok)";
 }
 
-// تنبيه الزائر إذا حاول مغادرة الصفحة أثناء الرفع
 window.addEventListener("beforeunload", event => {
   if (isSubmitting) {
     event.preventDefault();
@@ -1298,7 +1375,6 @@ form.addEventListener("submit", async event => {
 });
 
 /* ===== حفظ المسودة محلياً ===== */
-// نحفظ الحقول النصية فقط، ولا نحفظ الصور لأنها كبيرة
 function collectDraft() {
   return {
     name: document.getElementById("name").value,
@@ -1314,9 +1390,7 @@ function collectDraft() {
 function saveDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft()));
-  } catch {
-    // التخزين غير متاح في بعض المتصفحات، ولا يؤثر على الاستمارة
-  }
+  } catch {}
 }
 
 function clearDraft() {
@@ -1410,6 +1484,73 @@ document.getElementById("newEntryBtn").addEventListener("click", () => {
   form.hidden = false;
 
   document.getElementById("name").focus();
+});
+
+/* ===== الاستعلام عن حالة التسجيل ===== */
+const statusForm = document.getElementById("statusForm");
+const statusBtn = document.getElementById("statusBtn");
+const statusResult = document.getElementById("statusResult");
+
+const STATUS_TEXT = {
+  pending: "طلبك قيد المراجعة",
+  approved: "تم قبول طلبك ✅",
+  rejected: "تم رفض طلبك ❌",
+  legacy: "أنت مسجل مسبقاً"
+};
+
+function showStatusResult(text, kind) {
+  statusResult.hidden = false;
+  statusResult.className = "status-result " + kind;
+  statusResult.textContent = text;
+}
+
+statusForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const name = document.getElementById("statusName").value.trim().replace(/\s+/g, " ");
+  const phone = normalizePhone(document.getElementById("statusPhone").value);
+
+  if (name.split(" ").length < 3 || !/^7\d{8}$/.test(phone)) {
+    showStatusResult("يرجى كتابة الاسم الرباعي كاملاً ورقم واتساب صحيح.", "error");
+    return;
+  }
+
+  statusBtn.disabled = true;
+  statusBtn.textContent = "جارٍ البحث...";
+
+  try {
+    const response = await fetch(STATUS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 429) {
+      showStatusResult("عدد المحاولات كبير. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.", "error");
+    } else if (!response.ok || !data.ok) {
+      showStatusResult("تعذّر الاستعلام الآن. يرجى المحاولة لاحقاً.", "error");
+    } else if (!data.found) {
+      showStatusResult("لم نجد تسجيلاً بهذا الاسم والرقم. تأكد من كتابتهما كما سجّلتهما.", "error");
+    } else {
+      let text = STATUS_TEXT[data.status] || "الحالة غير معروفة";
+
+      if (data.status === "rejected" && data.reason) {
+        text += "\nالسبب: " + data.reason;
+        text += "\nيمكنك التسجيل مجدداً بعد تصحيح البيانات أو المرفقات.";
+      }
+
+      showStatusResult(text, data.status);
+    }
+
+  } catch {
+    showStatusResult("تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.", "error");
+
+  } finally {
+    statusBtn.disabled = false;
+    statusBtn.textContent = "استعلام";
+  }
 });
 
 /* ===== الإعداد الأولي ===== */

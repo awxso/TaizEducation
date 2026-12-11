@@ -28,7 +28,11 @@
   --ok: #1f7a4d;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -44,7 +48,7 @@ body {
   padding-bottom: 40px;
 }
 
-/* ---------- الترويسة الرسمية ---------- */
+/* ===== الترويسة الرسمية ===== */
 .masthead {
   position: sticky;
   top: 0;
@@ -107,7 +111,7 @@ body {
   justify-self: center;
 }
 
-/* ---------- المحتوى ---------- */
+/* ===== المحتوى ===== */
 .container {
   width: 100%;
   max-width: 650px;
@@ -169,10 +173,11 @@ legend {
   line-height: 1.4;
 }
 
-.field { margin-bottom: 16px; }
+.field {
+  margin-bottom: 16px;
+}
 
-label,
-.label {
+label {
   display: block;
   font-size: 14px;
   font-weight: 700;
@@ -188,9 +193,13 @@ label,
   font-weight: 400;
 }
 
-.req { color: var(--gold); margin-right: 2px; }
+.req {
+  color: var(--gold);
+  margin-right: 2px;
+}
 
-input, select {
+input,
+select {
   width: 100%;
   height: 48px;
   border: 1px solid #cfd6df;
@@ -206,15 +215,18 @@ input, select {
 }
 
 select {
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: 18px 21px, 13px 21px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
   padding-left: 34px;
 }
 
-input::placeholder { color: #9aa5b3; }
+input::placeholder {
+  color: #9aa5b3;
+}
 
 input:focus-visible,
 select:focus-visible,
@@ -245,11 +257,17 @@ select[aria-invalid="true"] {
   margin-top: 6px;
 }
 
-.error.show { display: block; }
+.error.show {
+  display: block;
+}
 
-.phone-input { direction: ltr; text-align: right; letter-spacing: .04em; }
+.phone-input {
+  direction: ltr;
+  text-align: right;
+  letter-spacing: .04em;
+}
 
-/* ---------- ملاحظة الخصوصية والموافقة ---------- */
+/* ===== الخصوصية والموافقة ===== */
 .note {
   background: var(--gold-soft);
   border-radius: 10px;
@@ -281,7 +299,7 @@ select[aria-invalid="true"] {
   padding: 0;
 }
 
-/* ---------- الزر ---------- */
+/* ===== زر الإرسال ===== */
 button[type="submit"] {
   width: 100%;
   height: 52px;
@@ -297,9 +315,18 @@ button[type="submit"] {
   transition: background .15s, transform .05s;
 }
 
-button[type="submit"]:hover { background: var(--navy-deep); }
-button[type="submit"]:active { transform: scale(.99); }
-button[type="submit"]:disabled { opacity: .6; cursor: progress; }
+button[type="submit"]:hover {
+  background: var(--navy-deep);
+}
+
+button[type="submit"]:active {
+  transform: scale(.99);
+}
+
+button[type="submit"]:disabled {
+  opacity: .6;
+  cursor: progress;
+}
 
 .form-status {
   margin-top: 14px;
@@ -310,14 +337,17 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
   min-height: 1.4em;
 }
 
-/* ---------- شاشة النجاح ---------- */
+/* ===== شاشة النجاح ===== */
 .success {
   display: none;
   text-align: center;
   padding: 28px 10px 10px;
+  outline: none;
 }
 
-.success.show { display: block; }
+.success.show {
+  display: block;
+}
 
 .success .check {
   width: 56px;
@@ -339,7 +369,10 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
   margin-bottom: 6px;
 }
 
-.success p { color: var(--muted); font-size: 14px; }
+.success p {
+  color: var(--muted);
+  font-size: 14px;
+}
 
 .ghost-btn {
   margin-top: 18px;
@@ -363,20 +396,43 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
   line-height: 2;
 }
 
-[hidden] { display: none !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+[hidden] {
+  display: none !important;
 }
 
-/* ---------- الهواتف الصغيرة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ===== الهواتف الصغيرة ===== */
 @media (max-width: 380px) {
-  .official-info { font-size: 11px; line-height: 1.6; }
-  .official-info .republic { font-size: 16px; }
-  .basmala { font-size: 14px; }
-  .eagle-logo { width: 72px; height: 52px; }
-  .intro h1 { font-size: 26px; }
-  .form-card { padding: 18px 14px 20px; }
+  .official-info {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .official-info .republic {
+    font-size: 16px;
+  }
+
+  .basmala {
+    font-size: 14px;
+  }
+
+  .eagle-logo {
+    width: 72px;
+    height: 52px;
+  }
+
+  .intro h1 {
+    font-size: 26px;
+  }
+
+  .form-card {
+    padding: 18px 14px 20px;
+  }
 }
 </style>
 </head>
@@ -386,12 +442,16 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
 <header class="masthead">
   <div class="masthead-inner">
     <div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
     <div class="masthead-row">
       <div class="official-info">
         <div class="republic">الجمهورية اليمنية</div>
         <div>وزارة التربية والتعليم</div>
       </div>
-      <img src="./eagle.png" alt="شعار الجمهورية" class="eagle-logo" onerror="this.style.display='none'">
+
+      <img src="./eagle.png" alt="شعار الجمهورية" class="eagle-logo"
+           onerror="this.style.display='none'">
+
       <div class="official-info">
         <div>مكتب التربية والتعليم</div>
         <div>م/تعز</div>
@@ -405,7 +465,10 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
   <section class="intro">
     <h1>استمارة تسجيل الطلاب</h1>
     <div class="rule" aria-hidden="true"></div>
-    <p>يرجى تعبئة البيانات التالية بدقة. الحقول التي عليها علامة <span class="req">*</span> إلزامية.</p>
+    <p>
+      يرجى تعبئة البيانات التالية بدقة.
+      الحقول التي عليها علامة <span class="req">*</span> إلزامية.
+    </p>
   </section>
 
   <section class="form-card" id="formCard">
@@ -425,10 +488,13 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
 
         <div class="field">
           <label for="phone">رقم الواتساب <span class="req">*</span></label>
-          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
-                 class="phone-input" placeholder="7XXXXXXXX"
+          <input id="phone" name="phone" type="tel" inputmode="numeric"
+                 autocomplete="tel-national" class="phone-input"
+                 placeholder="7XXXXXXXX"
                  aria-describedby="phone-hint phone-error" required>
-          <span class="hint" id="phone-hint">رقمك أو رقم ولي الأمر، يبدأ بالرقم 7 ويتكون من 9 أرقام</span>
+          <span class="hint" id="phone-hint">
+            رقمك أو رقم ولي الأمر، يبدأ بالرقم 7 ويتكون من 9 أرقام
+          </span>
           <span class="error" id="phone-error" role="alert"></span>
         </div>
       </fieldset>
@@ -457,7 +523,8 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
         <div class="field">
           <label for="school">اسم المدرسة <span class="req">*</span></label>
           <input id="school" name="school" type="text" autocomplete="off"
-                 placeholder="مثال: مدرسة الشهداء" aria-describedby="school-error" required>
+                 placeholder="مثال: مدرسة الشهداء"
+                 aria-describedby="school-error" required>
           <span class="error" id="school-error" role="alert"></span>
         </div>
       </fieldset>
@@ -467,21 +534,24 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
 
         <div class="field">
           <label for="governorate">المحافظة <span class="req">*</span></label>
-          <input id="governorate" name="governorate" type="text" autocomplete="address-level1"
-                 placeholder="مثال: تعز" aria-describedby="governorate-error" required>
+          <input id="governorate" name="governorate" type="text"
+                 autocomplete="address-level1" placeholder="مثال: تعز"
+                 aria-describedby="governorate-error" required>
           <span class="error" id="governorate-error" role="alert"></span>
         </div>
 
         <div class="field">
           <label for="district">المديرية <span class="req">*</span></label>
-          <input id="district" name="district" type="text" autocomplete="address-level2"
-                 placeholder="أدخل اسم المديرية" aria-describedby="district-error" required>
+          <input id="district" name="district" type="text"
+                 autocomplete="address-level2" placeholder="أدخل اسم المديرية"
+                 aria-describedby="district-error" required>
           <span class="error" id="district-error" role="alert"></span>
         </div>
       </fieldset>
 
       <div class="note">
-        🔒 تُستخدم البيانات لغرض التسجيل والتنظيم التعليمي فقط، ولا تُنشر أرقام التواصل في المجموعات العامة.
+        🔒 تُستخدم البيانات لغرض التسجيل والتنظيم التعليمي فقط،
+        ولا تُنشر أرقام التواصل في المجموعات العامة.
       </div>
 
       <label class="consent">
@@ -491,15 +561,21 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
       <span class="error" id="consent-error" role="alert"></span>
 
       <button type="submit" id="submitBtn">إرسال بيانات التسجيل</button>
+
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 
     </form>
 
-    <div class="success" id="successBox" role="status">
+    <div class="success" id="successBox" role="status" tabindex="-1">
       <div class="check" aria-hidden="true">✓</div>
       <h2>تم استلام بياناتك</h2>
-      <p>شكراً لك. التسجيل لا يعني تأكيد القبول النهائي، وسيتم التواصل معك عبر الواتساب.</p>
-      <button type="button" class="ghost-btn" id="newEntryBtn">تسجيل طالب آخر</button>
+      <p>
+        شكراً لك. التسجيل لا يعني تأكيد القبول النهائي،
+        وسيتم التواصل معك عبر الواتساب.
+      </p>
+      <button type="button" class="ghost-btn" id="newEntryBtn">
+        تسجيل طالب آخر
+      </button>
     </div>
 
   </section>
@@ -513,11 +589,12 @@ button[type="submit"]:disabled { opacity: .6; cursor: progress; }
 </main>
 
 <script>
-/* ===== إعدادات ===== */
-// ضع هنا رابط الخادم الآمن الذي يستقبل البيانات ويرسلها إلى البوت.
-// مثال: "https://example.com/api/register"
-const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzAAensrfQCvrfSOXxIwumxgz7uO_RY1M-yUXndCjXAnzPXMLmTdb5fwtG2XJrbm2kT3w/exec";
-const REQUEST_TIMEOUT_MS = 15000;
+/* ===== إعدادات الإرسال ===== */
+const SUBMIT_URL = "https://taizeducationbot.onrender.com/register";
+
+// الخطة المجانية في Render تنام بعد فترة، وأول طلب قد يستغرق حتى 50 ثانية
+const REQUEST_TIMEOUT_MS = 60000;
+const WAKING_UP_HINT_MS = 4000;
 
 const GRADES = {
   "التعليم الأساسي": [
@@ -536,15 +613,15 @@ const statusEl = document.getElementById("formStatus");
 const stageEl = document.getElementById("stage");
 const gradeEl = document.getElementById("grade");
 const successBox = document.getElementById("successBox");
+const consentEl = document.getElementById("consent");
 
 /* ===== الصفوف حسب المرحلة ===== */
 function fillGrades(stage) {
   gradeEl.innerHTML = "";
-  const placeholder = new Option(
-    stage ? "اختر الصف الدراسي" : "اختر المرحلة أولاً", ""
-  );
-  gradeEl.add(placeholder);
+  gradeEl.add(new Option(stage ? "اختر الصف الدراسي" : "اختر المرحلة أولاً", ""));
+
   (GRADES[stage] || []).forEach(g => gradeEl.add(new Option(g, g)));
+
   gradeEl.disabled = !stage;
 }
 
@@ -554,44 +631,50 @@ stageEl.addEventListener("change", () => {
   clearError(stageEl);
 });
 
-/* ===== التحقق من الصحة ===== */
+/* ===== التحقق من البيانات ===== */
 const messages = {
   required: "هذا الحقل مطلوب",
-  name: "يرجى كتابة الاسم الرباعي كاملاً (ثلاثة أسماء على الأقل)",
+  name: "يرجى كتابة الاسم الرباعي كاملاً (ثلاثة أسماء على الأقل) بدون أرقام",
   phone: "أدخل رقماً يمنياً صحيحاً: 9 أرقام تبدأ بالرقم 7",
   consent: "يجب الموافقة قبل الإرسال"
 };
 
+// نفس منطق الخادم تماماً حتى لا يختلف التحقق بين الطرفين
 function normalizePhone(value) {
-  let v = value.replace(/[\s\-()]/g, "");
-  v = v.replace(/^\+?967/, "");
-  return v;
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("967")) digits = digits.slice(3);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  return digits;
 }
 
 function validateField(el) {
-  const value = el.type === "checkbox" ? el.checked : el.value.trim();
-
   if (el.type === "checkbox") {
     return el.checked ? "" : messages.consent;
   }
+
+  const value = el.value.trim();
   if (!value) return messages.required;
 
   if (el.id === "name") {
     const parts = value.split(/\s+/).filter(Boolean);
-    if (parts.length < 3) return messages.name;
+    if (parts.length < 3 || /\d/.test(value)) return messages.name;
   }
+
   if (el.id === "phone") {
     if (!/^7\d{8}$/.test(normalizePhone(value))) return messages.phone;
   }
+
   return "";
 }
 
 function setError(el, msg) {
   const errEl = document.getElementById(el.id + "-error");
+
   if (errEl) {
     errEl.textContent = msg;
     errEl.classList.toggle("show", Boolean(msg));
   }
+
   el.setAttribute("aria-invalid", msg ? "true" : "false");
 }
 
@@ -601,44 +684,63 @@ function clearError(el) {
 
 function validateAll() {
   const fields = [...form.querySelectorAll("input[required], select[required]")];
-  fields.push(document.getElementById("consent"));
+  fields.push(consentEl);
 
   let firstInvalid = null;
+
   fields.forEach(el => {
     if (el.disabled) return;
+
     const msg = validateField(el);
     setError(el, msg);
+
     if (msg && !firstInvalid) firstInvalid = el;
   });
+
   return firstInvalid;
 }
 
-// تحقق عند مغادرة الحقل، ثم تحديث الخطأ أثناء الكتابة بعد ظهوره
-form.querySelectorAll("input, select").forEach(el => {
+/* ===== التحقق أثناء الكتابة ===== */
+form.querySelectorAll("input[required], select[required]").forEach(el => {
   el.addEventListener("blur", () => {
-    if (el.id === "consent") return;
     if (el.value.trim() !== "" || el.getAttribute("aria-invalid") === "true") {
       setError(el, validateField(el));
     }
   });
+
   el.addEventListener("input", () => {
     if (el.getAttribute("aria-invalid") === "true") {
       setError(el, validateField(el));
     }
   });
 });
-document.getElementById("consent").addEventListener("change", e => {
-  setError(e.target, validateField(e.target));
+
+consentEl.addEventListener("change", () => {
+  setError(consentEl, validateField(consentEl));
 });
 
-/* ===== الإرسال ===== */
+/* ===== رسائل الحالة ===== */
 function setStatus(msg, isError = true) {
   statusEl.textContent = msg;
   statusEl.style.color = isError ? "var(--error)" : "var(--ok)";
 }
 
+// رسائل مفهومة لكل خطأ يرجعه الخادم
+const SERVER_MESSAGES = {
+  too_many_requests: "عدد المحاولات كبير. يرجى الانتظار دقيقة ثم المحاولة مجدداً.",
+  telegram_failed: "تعذّر إرسال البيانات إلى النظام. يرجى المحاولة لاحقاً.",
+  server_not_configured: "الخدمة غير جاهزة حالياً. يرجى المحاولة لاحقاً.",
+  consent_required: "يجب الموافقة على استخدام البيانات قبل الإرسال.",
+  invalid_json: "حدث خطأ في البيانات المرسلة. يرجى إعادة تحميل الصفحة.",
+  payload_too_large: "حجم البيانات كبير جداً. يرجى التحقق من الحقول."
+};
+
+const FIELD_KEYS = ["name", "phone", "stage", "grade", "school", "governorate", "district"];
+
+/* ===== تجهيز البيانات ===== */
 function buildPayload() {
   const data = new FormData(form);
+
   return {
     name: data.get("name").trim().replace(/\s+/g, " "),
     phone: normalizePhone(data.get("phone")),
@@ -647,37 +749,53 @@ function buildPayload() {
     school: data.get("school").trim(),
     governorate: data.get("governorate").trim(),
     district: data.get("district").trim(),
-    consent: true,
+    consent: consentEl.checked,
     submittedAt: new Date().toISOString()
   };
 }
 
+/* ===== إرسال البيانات إلى الخادم ===== */
 async function submitToServer(payload) {
-  await fetch(SUBMIT_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8"
-    },
-    body: JSON.stringify(payload)
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  return true;
+  // إذا تأخر الخادم في الاستيقاظ، نطمئن المستخدم
+  const hintId = setTimeout(() => {
+    setStatus("الخادم يستيقظ، يرجى الانتظار قليلاً...", false);
+  }, WAKING_UP_HINT_MS);
+
+  try {
+    const response = await fetch(SUBMIT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (response.ok && result.ok === true) {
+      return { ok: true };
+    }
+
+    return { ok: false, status: response.status, result };
+
+  } finally {
+    clearTimeout(timeoutId);
+    clearTimeout(hintId);
+  }
 }
 
+/* ===== تنفيذ الإرسال ===== */
 form.addEventListener("submit", async event => {
   event.preventDefault();
   setStatus("");
 
   const firstInvalid = validateAll();
+
   if (firstInvalid) {
     firstInvalid.focus();
     setStatus("يرجى تصحيح الحقول المعلَّمة باللون الأحمر.");
-    return;
-  }
-
-  if (!SUBMIT_URL) {
-    setStatus("خدمة الإرسال غير متاحة حالياً، يرجى المحاولة لاحقاً.");
     return;
   }
 
@@ -685,15 +803,46 @@ form.addEventListener("submit", async event => {
   submitBtn.textContent = "جارٍ الإرسال...";
 
   try {
-    await submitToServer(buildPayload());
-    form.hidden = true;
-    successBox.classList.add("show");
-    successBox.focus?.();
+    const outcome = await submitToServer(buildPayload());
+
+    if (outcome.ok) {
+      form.hidden = true;
+      successBox.classList.add("show");
+      successBox.focus();
+      return;
+    }
+
+    // أخطاء التحقق من الخادم نعرضها على الحقول نفسها
+    if (outcome.result.errors) {
+      const map = {
+        name: "name", phone: "phone", stage: "stage", grade: "grade",
+        school: "school", governorate: "governorate", district: "district"
+      };
+      let first = null;
+      Object.entries(outcome.result.errors).forEach(([key, msg]) => {
+        const el = document.getElementById(map[key]);
+        if (el) {
+          setError(el, msg);
+          if (!first) first = el;
+        }
+      });
+      if (first) first.focus();
+      setStatus("يرجى مراجعة الحقول المعلَّمة باللون الأحمر.");
+      return;
+    }
+
+    setStatus(
+      SERVER_MESSAGES[outcome.result.error] ||
+      "تعذّر تأكيد استلام البيانات. يرجى المحاولة مرة أخرى."
+    );
+
   } catch (err) {
-    const timedOut = err.name === "AbortError";
-    setStatus(timedOut
-      ? "انتهت مهلة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."
-      : "تعذّر إرسال البيانات. لم تُحفظ بياناتك، يرجى إعادة المحاولة.");
+    setStatus(
+      err.name === "AbortError"
+        ? "انتهت مهلة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."
+        : "تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة."
+    );
+
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = "إرسال بيانات التسجيل";
@@ -704,11 +853,16 @@ form.addEventListener("submit", async event => {
 document.getElementById("newEntryBtn").addEventListener("click", () => {
   form.reset();
   fillGrades("");
-  form.querySelectorAll("[aria-invalid]").forEach(el => el.setAttribute("aria-invalid", "false"));
+
+  form.querySelectorAll("[aria-invalid]").forEach(el => {
+    el.setAttribute("aria-invalid", "false");
+  });
+
   form.querySelectorAll(".error").forEach(el => {
     el.textContent = "";
     el.classList.remove("show");
   });
+
   setStatus("");
   successBox.classList.remove("show");
   form.hidden = false;

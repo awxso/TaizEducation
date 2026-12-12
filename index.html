@@ -755,7 +755,8 @@ button[type="submit"]:disabled {
             <button type="button" class="remove-btn" data-target="personal_photo">حذف</button>
           </div>
           <span class="hint" id="personal_photo-hint">
-            صورة شخصية واضحة للطالب. الصيغ المقبولة JPG وPNG وWEBP.
+            صورة شخصية حديثة وواضحة للطالب، بدون فلاتر أو تعديل بالذكاء الاصطناعي.
+            الصيغ المقبولة JPG وPNG وWEBP.
           </span>
           <span class="error" id="personal_photo-error" role="alert"></span>
         </div>
@@ -796,6 +797,13 @@ button[type="submit"]:disabled {
         🔒 تُستخدم البيانات والمرفقات لغرض التسجيل والتحقق والتنظيم التعليمي فقط.
         لا تُنشر أرقام التواصل أو الصور في المجموعات العامة.
       </div>
+
+      <label class="consent">
+        <input type="checkbox" id="photoDeclaration" name="photo_declaration"
+               aria-describedby="photoDeclaration-error">
+        <span>أقر بأن الصورة الشخصية حقيقية وواضحة، وغير معدلة بالذكاء الاصطناعي أو الفلاتر.</span>
+      </label>
+      <span class="error" id="photoDeclaration-error" role="alert"></span>
 
       <label class="consent">
         <input type="checkbox" id="consent" name="consent"
@@ -904,6 +912,7 @@ const SERVER_MESSAGES = {
   server_not_configured: "الخدمة غير جاهزة حالياً. يرجى المحاولة لاحقاً.",
   consent_required: "يجب الموافقة قبل الإرسال.",
   payload_too_large: "حجم الملفات أكبر من الحد المسموح.",
+  database_error: "تعذّر حفظ البيانات حالياً. يرجى المحاولة لاحقاً.",
   invalid_json: "حدث خطأ في البيانات المرسلة. يرجى إعادة تحميل الصفحة."
 };
 
@@ -912,6 +921,7 @@ const messages = {
   name: "يرجى كتابة الاسم الرباعي كاملاً (ثلاثة أسماء على الأقل) بدون أرقام",
   phone: "أدخل رقماً يمنياً صحيحاً: 9 أرقام تبدأ بالرقم 7",
   consent: "يجب الموافقة قبل الإرسال",
+  photoDeclaration: "يجب التأكيد أن الصورة حقيقية وغير معدلة قبل الإرسال",
   imageRequired: "يرجى اختيار الصورة المطلوبة",
   imageRawSize: "حجم الملف أكبر من 20 ميغابايت. اختر صورة أصغر",
   imageType:
@@ -928,6 +938,7 @@ const stageEl = document.getElementById("stage");
 const gradeEl = document.getElementById("grade");
 const successBox = document.getElementById("successBox");
 const consentEl = document.getElementById("consent");
+const photoDeclarationEl = document.getElementById("photoDeclaration");
 const progressEl = document.getElementById("progress");
 const progressFill = document.getElementById("progressFill");
 const progressText = document.getElementById("progressText");
@@ -1026,7 +1037,8 @@ function validateImage(input) {
 /* ===== التحقق من الحقول ===== */
 function validateField(el) {
   if (el.type === "checkbox") {
-    return el.checked ? "" : messages.consent;
+    if (el.checked) return "";
+    return el.id === "photoDeclaration" ? messages.photoDeclaration : messages.consent;
   }
 
   if (el.type === "file") {
@@ -1068,7 +1080,7 @@ function clearError(el) {
 
 function validateAll() {
   const fields = [...form.querySelectorAll("input[required], select[required]")];
-  fields.push(consentEl);
+  fields.push(photoDeclarationEl, consentEl);
 
   let firstInvalid = null;
 
@@ -1189,6 +1201,7 @@ async function buildPayload() {
   data.set("governorate", document.getElementById("governorate").value.trim());
   data.set("district", document.getElementById("district").value.trim());
   data.set("consent", "true");
+  data.set("photo_declaration", "true");
 
   setStatus("جارٍ تجهيز الصور...", false);
 
@@ -1457,6 +1470,10 @@ form.querySelectorAll("input[required], select[required]").forEach(el => {
 
 consentEl.addEventListener("change", () => {
   setError(consentEl, validateField(consentEl));
+});
+
+photoDeclarationEl.addEventListener("change", () => {
+  setError(photoDeclarationEl, validateField(photoDeclarationEl));
 });
 
 /* ===== تسجيل طالب آخر ===== */
